@@ -1,0 +1,11 @@
+use a virtual environment for this.
+python -m venv .venv
+
+The environment is local to this computer.
+    \Users\Hank\venv\Scripts\Activate
+  or
+    ~/.venv/bin/Activate
+
+Connect to the Tello with WiFi. Use the Belkin.490 network for
+ethernet. This way the PC is multi-homed. Have to reconnect to the
+Tello network from time to time.

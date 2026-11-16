@@ -1,0 +1,76 @@
+import threading
+from djitellopy import tello
+import cv2
+import time
+
+stream_ready = threading.Event()
+
+def flight_routine(drone):
+    print("Waiting for event")
+    stream_ready.wait()
+    print("Event signaled for video stream readiness")
+
+    drone.takeoff()
+
+    drone.move_up(20)
+
+    drone.move_forward(20)
+    drone.move_up(20)
+    drone.move_back(20)
+    drone.move_down(20)
+
+    drone.rotate_clockwise(360)
+    time.sleep(2)
+    drone.rotate_counter_clockwise(360)
+    drone.move_forward(20)
+    time.sleep(2)
+    drone.land()
+
+def stream_video(drone):
+    while True:
+        frame = drone.get_frame_read().frame
+        height = drone.get_height()
+        battery = drone.get_battery()
+        frame = cv2.putText(frame, f"Height: {height}", (40, 40),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                          1, (255, 0, 0), 2)
+        frame = cv2.putText(frame, f"Battery: {battery}", (40, 65),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                          1, (0, 0, 255), 2)
+
+        cv2.imshow("tello stream", frame)
+
+        if not stream_ready.is_set():
+            stream_ready.set()
+
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+
+    cv2.destroyAllWindows()
+
+def main():
+    drone = tello.Tello()
+    
+    drone.connect()
+    print(f"Battery: {drone.get_battery()}%")
+
+    drone.streamon()
+
+    #flight_thread = threading.Thread(target=flight_routine, args=(drone,))
+    stream_thread = threading.Thread(target=stream_video, args=(drone,))
+    stream_thread.daemon = True
+
+    #flight_thread.start()
+    stream_thread.start()
+
+    #flight_thread.join()
+    #stream_thread.join()
+
+    # flight routine runs on the main thread. The above code separates into
+    # 2 threads. I am not sure which approach is better.
+    flight_routine(drone)
+
+    drone.reboot()
+    
+if __name__ == "__main__":
+    main()
