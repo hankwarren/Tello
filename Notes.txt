@@ -9,3 +9,5 @@ The environment is local to this computer.
 Connect to the Tello with WiFi. Use the Belkin.490 network for
 ethernet. This way the PC is multi-homed. Have to reconnect to the
 Tello network from time to time.
+
+did git config pull.rebase false
