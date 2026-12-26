@@ -33,19 +33,25 @@ def stream_video(drone):
     while True:
         frame = drone.get_frame_read().frame
         elev = drone.get_height()
+        frame = cv2.resize(frame, (640,480))
 
         h, w, chan = frame.shape
 
         battery = drone.get_battery()
+        flight_time = drone.get_flight_time()
+        
         frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
 
-        frame = cv2.putText(frame, f"{w} x {h}", (40, 40),
+        frame = cv2.putText(frame, f"{w} x {h}: {chan} channels", (40, 40),
                         cv2.FONT_HERSHEY_SIMPLEX,
                           1, (255, 0, 0), 2)
         frame = cv2.putText(frame, f"Battery: {battery}", (40, 65),
                         cv2.FONT_HERSHEY_SIMPLEX,
-                          1, (0, 0, 255), 2)
+                          1, (0, 255, 0), 2)
         frame = cv2.putText(frame, f"Altitude: {elev} cm", (40, 90),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                          1, (0, 0, 255), 2)
+        frame = cv2.putText(frame, f"Flight time: {flight_time} seconds", (w - 100, h - 40),
                         cv2.FONT_HERSHEY_SIMPLEX,
                           1, (0, 0, 255), 2)
 
@@ -64,8 +70,9 @@ def main():
     
     drone.connect()
     print(f"Battery: {drone.get_battery()}%")
+    #version = drone.query_sdk_version()
+    #print(f"firmware version: {version}")
 
-    drone.set_video_resolution(Tello.RESOLUTION_480P)
     drone.streamon()
 
     #flight_thread = threading.Thread(target=flight_routine, args=(drone,))
