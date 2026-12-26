@@ -32,14 +32,20 @@ def flight_routine(drone):
 def stream_video(drone):
     while True:
         frame = drone.get_frame_read().frame
-        height = drone.get_height()
-        width = drone.get_width()
-        battery = drone.get_battery()
+        elev = drone.get_height()
 
-        frame = cv2.putText(frame, f"{width} x {height}", (40, 40),
+        h, w, chan = frame.shape
+
+        battery = drone.get_battery()
+        frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
+
+        frame = cv2.putText(frame, f"{w} x {h}", (40, 40),
                         cv2.FONT_HERSHEY_SIMPLEX,
                           1, (255, 0, 0), 2)
         frame = cv2.putText(frame, f"Battery: {battery}", (40, 65),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                          1, (0, 0, 255), 2)
+        frame = cv2.putText(frame, f"Altitude: {elev} cm", (40, 90),
                         cv2.FONT_HERSHEY_SIMPLEX,
                           1, (0, 0, 255), 2)
 
