@@ -2,7 +2,7 @@
 # threading was necessary for this
 
 import threading
-from djitellopy import tello
+from djitellopy import Tello
 import cv2
 import time
 
@@ -60,11 +60,12 @@ def stream_video(drone):
     cv2.destroyAllWindows()
 
 def main():
-    drone = tello.Tello()
+    drone = Tello()
     
     drone.connect()
     print(f"Battery: {drone.get_battery()}%")
 
+    drone.set_video_resolution(Tello.RESOLUTION_480P)
     drone.streamon()
 
     #flight_thread = threading.Thread(target=flight_routine, args=(drone,))
